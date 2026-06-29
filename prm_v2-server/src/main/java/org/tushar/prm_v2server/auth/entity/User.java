@@ -77,6 +77,10 @@ public class User extends BaseAuditingEntity implements UserDetails {
         return Stream.concat(roleAuthorities, permissionAuthorities).collect(Collectors.toList());
     }
 
+    public boolean isPasswordExpired() {
+       return passwordExpiryDate == null || passwordExpiryDate.isBefore(LocalDate.now());
+    }
+
     @Override
     public String getPassword() {
         return passwordHash;
@@ -99,7 +103,7 @@ public class User extends BaseAuditingEntity implements UserDetails {
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return passwordExpiryDate == null || !passwordExpiryDate.isBefore(LocalDate.now());
+        return true;
     }
 
     @Override

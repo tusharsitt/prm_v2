@@ -42,7 +42,7 @@ public class AuthService {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         User user = (User) authentication.getPrincipal();
-        boolean mustChangePassword = !user.isCredentialsNonExpired();
+        boolean mustChangePassword = user.isPasswordExpired();
         String accessToken = jwtUtil.generateToken(user, mustChangePassword);
         return new AuthResponse(accessToken, "Bearer", mustChangePassword);
     }
