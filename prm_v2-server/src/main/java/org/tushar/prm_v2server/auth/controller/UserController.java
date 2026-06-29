@@ -2,12 +2,14 @@ package org.tushar.prm_v2server.auth.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.tushar.prm_v2server.auth.dto.request.ChangePasswordRequest;
 import org.tushar.prm_v2server.auth.dto.response.AuthResponse;
+import org.tushar.prm_v2server.auth.dto.response.UserResponse;
 import org.tushar.prm_v2server.auth.entity.User;
 import org.tushar.prm_v2server.auth.service.UserService;
 
@@ -21,6 +23,11 @@ import lombok.RequiredArgsConstructor;
 public class UserController {
 
     private final UserService userService;
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(userService.getCurrentUser(currentUser));
+    }
 
     @PutMapping("/me/password")
     public ResponseEntity<AuthResponse> changePassword(@AuthenticationPrincipal User currentUser,
