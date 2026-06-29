@@ -1,0 +1,325 @@
+@startuml schema
+
+skinparam linetype ortho
+skinparam roundcorner 8
+
+' ====================================================
+' ENUMS
+' ====================================================
+
+enum DEPARTMENT {
+  SoftwareDevelopment
+  ManualQA
+  SDET
+  Management
+  IT
+  Operations
+}
+
+enum EMPLOYEE_STATUS {
+  Allocated
+  Bench
+}
+
+enum SKILL_CATEGORY {
+  Backend
+  Frontend
+  DevOps
+  QA
+}
+
+enum PROFICIENCY {
+  Noob
+  Beginner
+  Working
+  Intermediate
+  Advanced
+  Expert
+  GodLevel
+  ' NOTE: consider renaming Noob -> Novice and
+  ' GodLevel -> Master before any client-facing
+  ' reporting or exports are built.
+}
+
+enum PROJECT_STATUS {
+  Planned
+  Active
+  OnHold
+  Completed
+}
+
+enum PROJECT_HEALTH {
+  AtRisk
+  OnTrack
+  Attention
+}
+
+enum MILESTONE_STATUS {
+  NotStarted
+  InProgress
+  Done
+}
+
+enum TIMESHEET_STATUS {
+  Pending
+  Submitted
+  Missed
+  ' NOTE: Approved / Rejected not required now.
+  ' If a review workflow is added later, extend here
+  ' and add approvedBy (FK) + approvedAt to Timesheet.
+}
+
+enum VALUE_TYPE {
+  String
+  Number
+  Boolean
+  Json
+}
+
+' ====================================================
+' AUTH / RBAC
+' ====================================================
+
+entity "Permission" as Permission {
+  * id               : UUID      <<PK>>
+  --
+  * name             : VARCHAR
+}
+
+entity "Role" as Role {
+  * id               : UUID      <<PK>>
+  --
+  * name             : VARCHAR
+}
+
+entity "User" as User {
+  * id               : UUID      <<PK>>
+  --
+  * fullName         : VARCHAR
+  * username         : VARCHAR   UNIQUE
+  * passwordHash     : VARCHAR
+  * email            : VARCHAR   UNIQUE
+  * isActive         : BOOLEAN
+  ' isActive = auth/system-level enabled flag only.
+  ' Employment status lives in EmployeeDetails.
+  passwordExpiryDate : DATE
+  --
+  * createdAt        : TIMESTAMP
+}
+
+entity "User_Role" as User_Role {
+  * userId           : UUID      <<FK>>
+  * roleId           : UUID      <<FK>>
+  --
+  * createdAt        : TIMESTAMP
+  createdBy          : UUID      <<FK>>
+  ' createdBy: audit trail for who granted this role.
+}
+
+entity "Role_Permissions" as Role_Permissions {
+  * roleId           : UUID      <<FK>>
+  * permissionId     : UUID      <<FK>>
+}
+
+' ====================================================
+' PROFILE
+' ====================================================
+
+entity "UserProfile" as UserProfile {
+  * userId           : UUID      <<PK, FK>>
+  --
+  * department       : DEPARTMENT
+  managerId          : UUID      <<FK>>
+  ' Self-reference. NULL = no manager (top of hierarchy).
+}
+
+note right of UserProfile
+  Covers all user types — employees, managers,
+  admins. Not employee-specific.
+end note
+
+entity "EmployeeDetails" as EmployeeDetails {
+  * employeeId       : UUID      <<PK, FK>>
+  --
+  * status           : EMPLOYEE_STATUS
+  * employmentStartDate : DATE
+  employmentEndDate  : DATE
+  * isCurrentEmployee : BOOLEAN
+  ' isCurrentEmployee = false means the user previously
+  ' held an employee position but has since transitioned
+  ' (e.g. promoted to manager). Distinct from User.isActive
+  ' which is a system-level auth flag.
+  --
+  * createdAt        : TIMESTAMP
+  * updatedAt        : TIMESTAMP
+}
+
+note right of EmployeeDetails
+  INVARIANT: employeeId must reference a User
+  who holds the 'employee' Role in User_Role.
+  Not enforced at DB level — enforced in the
+  service/business logic layer only.
+end note
+
+' ====================================================
+' SKILLS
+' ====================================================
+
+entity "Skill" as Skill {
+  * id               : UUID      <<PK>>
+  --
+  * name             : VARCHAR
+  * category         : SKILL_CATEGORY
+}
+
+entity "EmployeeSkill" as EmployeeSkill {
+  * employeeId       : UUID      <<FK>>
+  * skillId          : UUID      <<FK>>
+  --
+  * proficiency      : PROFICIENCY
+  * updatedAt        : TIMESTAMP
+  ' updatedAt: when was this proficiency last assessed?
+  ' Without it, a stale "Expert" is indistinguishable
+  ' from a fresh one.
+}
+
+' ====================================================
+' PROJECTS
+' ====================================================
+
+entity "Project" as Project {
+  * id               : UUID      <<PK>>
+  --
+  * name             : VARCHAR
+  description        : TEXT
+  * startDate        : DATE
+  endDate            : DATE
+  * status           : PROJECT_STATUS
+  * health           : PROJECT_HEALTH
+  * managerId        : UUID      <<FK>>
+  ' managerId references User.id.
+  --
+  * createdAt        : TIMESTAMP
+  * updatedAt        : TIMESTAMP
+}
+
+entity "Milestone" as Milestone {
+  * id               : UUID      <<PK>>
+  --
+  * projectId        : UUID      <<FK>>
+  * name             : VARCHAR
+  dueDate            : DATE
+  storyPoint         : INT
+  * status           : MILESTONE_STATUS
+  --
+  * updatedAt        : TIMESTAMP
+}
+
+entity "Allocation" as Allocation {
+  * id               : UUID      <<PK>>
+  --
+  * employeeId       : UUID      <<FK>>
+  ' References EmployeeDetails.employeeId,
+  ' NOT User.id. Only employees can be allocated.
+  * projectId        : UUID      <<FK>>
+  * startDate        : DATE
+  endDate            : DATE
+  * bandwidthPercentage : INT
+  ' CHECK (bandwidthPercentage BETWEEN 0 AND 100)
+  --
+  * createdAt        : TIMESTAMP
+  * updatedAt        : TIMESTAMP
+}
+
+note right of Allocation
+  UNIQUE(employeeId, projectId, startDate).
+  Duplicate row prevention only — overlap logic
+  (employee allocated >100% in the same period)
+  is enforced in the application layer.
+end note
+
+' ====================================================
+' TIMESHEETS
+' ====================================================
+
+entity "Timesheet" as Timesheet {
+  * id               : UUID      <<PK>>
+  --
+  * employeeId       : UUID      <<FK>>
+  * weekStartDate    : DATE
+  ' UNIQUE(employeeId, weekStartDate)
+  submittedDate      : DATE
+  ' Nullable when status is Pending or Missed.
+  * status           : TIMESHEET_STATUS
+  --
+  * createdAt        : TIMESTAMP
+  * updatedAt        : TIMESTAMP
+}
+
+entity "TimesheetEntry" as TimesheetEntry {
+  * id               : UUID      <<PK>>
+  --
+  * timesheetId      : UUID      <<FK>>
+  * projectId        : UUID      <<FK>>
+  ' UNIQUE(timesheetId, projectId)
+  * hoursWorked      : DECIMAL
+  activityTag        : VARCHAR
+  ' Comma-separated VARCHAR. Known limitation:
+  ' wildcard queries only, no indexing. Migrate to
+  ' ActivityTag table + junction if tag querying
+  ' becomes critical.
+  --
+  * updatedAt        : TIMESTAMP
+}
+
+' ====================================================
+' SYSTEM
+' ====================================================
+
+entity "SystemConfig" as SystemConfig {
+  * key              : VARCHAR   <<PK>>
+  --
+  * value            : TEXT
+  ' Always stored as TEXT. valueType tells the caller
+  ' how to cast it — casting is the caller's responsibility.
+  description        : TEXT
+  * valueType        : VALUE_TYPE
+  updatedBy          : UUID      <<FK>>
+  --
+  * updatedAt        : TIMESTAMP
+}
+
+' ====================================================
+' RELATIONSHIPS
+' ====================================================
+
+' --- RBAC ---
+User            ||--o{ User_Role        : ""
+Role            ||--o{ User_Role        : ""
+Role            ||--o{ Role_Permissions : ""
+Permission      ||--o{ Role_Permissions : ""
+
+' --- Profile ---
+User            ||--||  UserProfile     : "has"
+User            ||--o|  EmployeeDetails : "may have"
+UserProfile     |o--o{  UserProfile     : "managerId (self)"
+
+' --- Skills ---
+EmployeeDetails ||--o{  EmployeeSkill   : ""
+Skill           ||--o{  EmployeeSkill   : ""
+
+' --- Projects ---
+User            ||--o{  Project         : "manages"
+Project         ||--o{  Milestone       : "has"
+EmployeeDetails ||--o{  Allocation      : ""
+Project         ||--o{  Allocation      : ""
+
+' --- Timesheets ---
+EmployeeDetails ||--o{  Timesheet       : ""
+Timesheet       ||--o{  TimesheetEntry  : "contains"
+Project         ||--o{  TimesheetEntry  : "logged in"
+
+' --- System ---
+User            ||--o{  SystemConfig    : "updatedBy"
+
+@enduml
