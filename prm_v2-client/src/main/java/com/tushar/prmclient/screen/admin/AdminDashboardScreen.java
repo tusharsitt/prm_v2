@@ -28,6 +28,10 @@ public class AdminDashboardScreen implements AppScreen {
 
             if (choice == MENU_OPTION_MANAGE_EMPLOYEES) {
                 new ManageEmployeesScreen().show(context);
+            } else if (choice == MENU_OPTION_MANAGE_PROJECTS) {
+                new ManageProjectsScreen().show(context);
+            } else if (choice == MENU_OPTION_VIEW_ALLOCATIONS) {
+                new AllocationListScreen().show(context);
             } else if (choice == MENU_OPTION_MANAGE_USERS) {
                 new ManageUsersScreen().show(context);
             } else if (choice == MENU_OPTION_LOGOUT) {

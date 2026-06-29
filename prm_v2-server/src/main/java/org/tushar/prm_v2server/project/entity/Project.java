@@ -39,7 +39,7 @@ public class Project extends BaseAuditingEntity {
     private Long id;
 
     @NonNull
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, unique = true)
     private String name;
 
     @Column(name = "description", columnDefinition = "TEXT")

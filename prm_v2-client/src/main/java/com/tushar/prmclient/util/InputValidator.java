@@ -1,5 +1,7 @@
 package com.tushar.prmclient.util;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
 public class InputValidator {
@@ -34,5 +36,30 @@ public class InputValidator {
         } catch (NumberFormatException exception) {
             return false;
         }
+    }
+
+    public static boolean isPositiveInteger(String value) {
+        try {
+            return Integer.parseInt(value) > 0;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
+    }
+
+    public static boolean isValidIsoDate(String value) {
+        try {
+            LocalDate.parse(value);
+            return true;
+        } catch (DateTimeParseException exception) {
+            return false;
+        }
+    }
+
+    public static boolean isFutureOrPresentDate(String isoDate) {
+        return !LocalDate.parse(isoDate).isBefore(LocalDate.now());
+    }
+
+    public static boolean isDateAfter(String laterIsoDate, String earlierIsoDate) {
+        return LocalDate.parse(laterIsoDate).isAfter(LocalDate.parse(earlierIsoDate));
     }
 }

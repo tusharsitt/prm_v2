@@ -14,7 +14,11 @@ INSERT INTO permissions (id, name, created_at, updated_at) VALUES
                                                          (nextval('permissions_seq'), 'VIEW_EMPLOYEES', now(), now()),
                                                          (nextval('permissions_seq'), 'MANAGE_EMPLOYEE_SKILLS', now(), now()),
                                                          (nextval('permissions_seq'), 'DEACTIVATE_USER', now(), now()),
-                                                         (nextval('permissions_seq'), 'ASSIGN_MANAGER', now(), now());
+                                                         (nextval('permissions_seq'), 'ASSIGN_MANAGER', now(), now()),
+                                                         (nextval('permissions_seq'), 'VIEW_PROJECTS', now(), now()),
+                                                         (nextval('permissions_seq'), 'MANAGE_PROJECTS', now(), now()),
+                                                         (nextval('permissions_seq'), 'MANAGE_MILESTONES', now(), now()),
+                                                         (nextval('permissions_seq'), 'VIEW_ALLOCATIONS', now(), now());
 
 -- 3. Insert Roles
 INSERT INTO roles (id, name, created_at, updated_at) VALUES
@@ -29,7 +33,8 @@ INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
 FROM roles r, permissions p
 WHERE r.name = 'Admin'
-  AND p.name IN ('CREATE_USER', 'VIEW_EMPLOYEES', 'MANAGE_EMPLOYEE_SKILLS', 'DEACTIVATE_USER', 'ASSIGN_MANAGER');
+  AND p.name IN ('CREATE_USER', 'VIEW_EMPLOYEES', 'MANAGE_EMPLOYEE_SKILLS', 'DEACTIVATE_USER', 'ASSIGN_MANAGER',
+                 'VIEW_PROJECTS', 'MANAGE_PROJECTS', 'MANAGE_MILESTONES', 'VIEW_ALLOCATIONS');
 
 ---
 
@@ -39,7 +44,7 @@ VALUES (
            nextval('users_seq'),
            'System Administrator',
            'admin',
-           '$2a$12$n.eEcdFB9guihwa5fwP0iu4YWdBSJJqHTxogTeBrgrV2T5Q62aVhm',
+           '$2b$12$6xejChwX7e566qOkLUf30erpqeQ8sUgkazTlfPafbYWMsQ/JWDTje',
            'admin@prm.local',
            true,
            CURRENT_DATE - 1,

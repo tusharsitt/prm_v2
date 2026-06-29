@@ -20,6 +20,11 @@ import org.tushar.prm_v2server.employee.skill.exception.DuplicateEmployeeSkillEx
 import org.tushar.prm_v2server.employee.skill.exception.EmployeeSkillNotFoundException;
 import org.tushar.prm_v2server.profile.exception.InvalidManagerAssignmentException;
 import org.tushar.prm_v2server.profile.exception.UserProfileNotFoundException;
+import org.tushar.prm_v2server.project.exception.DuplicateProjectNameException;
+import org.tushar.prm_v2server.project.exception.ProjectManagerNotEligibleException;
+import org.tushar.prm_v2server.project.exception.ProjectNotFoundException;
+import org.tushar.prm_v2server.project.milestone.exception.MilestoneCreationNotAllowedException;
+import org.tushar.prm_v2server.project.milestone.exception.MilestoneNotFoundException;
 import org.tushar.prm_v2server.skill.exception.SkillNotFoundException;
 
 @RestControllerAdvice
@@ -49,7 +54,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({DuplicateUsernameException.class, DuplicateEmailException.class,
-            DuplicateEmployeeSkillException.class})
+            DuplicateEmployeeSkillException.class, DuplicateProjectNameException.class})
     public ResponseEntity<ProblemDetail> handleDuplicate(RuntimeException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problemDetail);
@@ -63,7 +68,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({EmployeeNotFoundException.class, SkillNotFoundException.class,
             EmployeeSkillNotFoundException.class, UserProfileNotFoundException.class,
-            UserNotFoundException.class})
+            UserNotFoundException.class, ProjectNotFoundException.class, MilestoneNotFoundException.class})
     public ResponseEntity<ProblemDetail> handleResourceNotFound(RuntimeException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
@@ -79,6 +84,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleInvalidManagerAssignment(InvalidManagerAssignmentException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
+    }
+
+    @ExceptionHandler({ProjectManagerNotEligibleException.class, MilestoneCreationNotAllowedException.class})
+    public ResponseEntity<ProblemDetail> handleBusinessRuleViolation(RuntimeException ex) {
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problemDetail);
     }
 
     @ExceptionHandler(Exception.class)
