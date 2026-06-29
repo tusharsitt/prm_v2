@@ -7,16 +7,19 @@ public class RegisterRequest {
     private String username;
     private String password;
     private Long roleId;
+    private Department department;
 
     public RegisterRequest() {
     }
 
-    public RegisterRequest(String fullName, String email, String username, String password, Long roleId) {
+    public RegisterRequest(String fullName, String email, String username, String password, Long roleId,
+                            Department department) {
         this.fullName = fullName;
         this.email = email;
         this.username = username;
         this.password = password;
         this.roleId = roleId;
+        this.department = department;
     }
 
     public String getFullName() {
@@ -57,5 +60,13 @@ public class RegisterRequest {
 
     public void setRoleId(Long roleId) {
         this.roleId = roleId;
+    }
+
+    public Department getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
     }
 }

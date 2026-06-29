@@ -5,6 +5,7 @@ import java.util.List;
 import com.tushar.prmclient.api.ApiException;
 import com.tushar.prmclient.api.admin.AdminApiService;
 import com.tushar.prmclient.context.AppContext;
+import com.tushar.prmclient.dto.admin.Department;
 import com.tushar.prmclient.dto.admin.RegisterRequest;
 import com.tushar.prmclient.dto.admin.RoleResponse;
 import com.tushar.prmclient.screen.AppScreen;
@@ -19,6 +20,7 @@ public class CreateUserAccountScreen implements AppScreen {
     private static final String WEAK_PASSWORD_MESSAGE =
             "Password must be at least 8 characters, with one uppercase letter and one number.";
     private static final String ROLE_PROMPT_LABEL = "Role";
+    private static final String DEPARTMENT_PROMPT_LABEL = "Department";
 
     @Override
     public void show(AppContext context) {
@@ -35,8 +37,9 @@ public class CreateUserAccountScreen implements AppScreen {
         String username = collectUsername(context);
         String temporaryPassword = collectTemporaryPassword(context);
         Long roleId = collectRoleSelection(context, roles);
+        Department department = collectDepartmentSelection(context);
 
-        submitNewUser(context, fullName, email, username, temporaryPassword, roleId);
+        submitNewUser(context, fullName, email, username, temporaryPassword, roleId, department);
     }
 
     private List<RoleResponse> fetchAvailableRoles(AppContext context) {
@@ -107,11 +110,20 @@ public class CreateUserAccountScreen implements AppScreen {
         return roles.get(selection - 1).getId();
     }
 
+    private Department collectDepartmentSelection(AppContext context) {
+        Department[] departments = Department.values();
+        for (int index = 0; index < departments.length; index++) {
+            context.getTerminal().menuItem(index + 1, departments[index].name());
+        }
+        int selection = context.getTerminal().promptChoice(DEPARTMENT_PROMPT_LABEL, 1, departments.length);
+        return departments[selection - 1];
+    }
+
     private void submitNewUser(AppContext context, String fullName, String email, String username,
-                                String temporaryPassword, Long roleId) {
+                                String temporaryPassword, Long roleId, Department department) {
         try {
             new AdminApiService(context).createUser(
-                    new RegisterRequest(fullName, email, username, temporaryPassword, roleId));
+                    new RegisterRequest(fullName, email, username, temporaryPassword, roleId, department));
             context.getTerminal().success(SUCCESS_MESSAGE);
         } catch (ApiException exception) {
             context.getTerminal().error(exception.getMessage());

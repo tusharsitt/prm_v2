@@ -27,4 +27,12 @@ public class InputValidator {
         boolean hasDigit = password.chars().anyMatch(Character::isDigit);
         return hasUppercase && hasDigit;
     }
+
+    public static boolean isPositiveLong(String value) {
+        try {
+            return Long.parseLong(value) > 0;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
+    }
 }

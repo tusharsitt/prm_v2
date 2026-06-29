@@ -26,7 +26,9 @@ public class AdminDashboardScreen implements AppScreen {
             int choice = context.getTerminal()
                     .promptChoice(MENU_OPTION_LABEL, MENU_OPTION_MANAGE_EMPLOYEES, MENU_OPTION_LOGOUT);
 
-            if (choice == MENU_OPTION_MANAGE_USERS) {
+            if (choice == MENU_OPTION_MANAGE_EMPLOYEES) {
+                new ManageEmployeesScreen().show(context);
+            } else if (choice == MENU_OPTION_MANAGE_USERS) {
                 new ManageUsersScreen().show(context);
             } else if (choice == MENU_OPTION_LOGOUT) {
                 handleLogout(context);

@@ -14,6 +14,13 @@ import org.tushar.prm_v2server.auth.exception.DuplicateEmailException;
 import org.tushar.prm_v2server.auth.exception.DuplicateUsernameException;
 import org.tushar.prm_v2server.auth.exception.InvalidCurrentPasswordException;
 import org.tushar.prm_v2server.auth.exception.RoleNotFoundException;
+import org.tushar.prm_v2server.auth.exception.UserNotFoundException;
+import org.tushar.prm_v2server.employee.exception.EmployeeNotFoundException;
+import org.tushar.prm_v2server.employee.skill.exception.DuplicateEmployeeSkillException;
+import org.tushar.prm_v2server.employee.skill.exception.EmployeeSkillNotFoundException;
+import org.tushar.prm_v2server.profile.exception.InvalidManagerAssignmentException;
+import org.tushar.prm_v2server.profile.exception.UserProfileNotFoundException;
+import org.tushar.prm_v2server.skill.exception.SkillNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -41,7 +48,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problemDetail);
     }
 
-    @ExceptionHandler({DuplicateUsernameException.class, DuplicateEmailException.class})
+    @ExceptionHandler({DuplicateUsernameException.class, DuplicateEmailException.class,
+            DuplicateEmployeeSkillException.class})
     public ResponseEntity<ProblemDetail> handleDuplicate(RuntimeException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problemDetail);
@@ -53,8 +61,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
     }
 
+    @ExceptionHandler({EmployeeNotFoundException.class, SkillNotFoundException.class,
+            EmployeeSkillNotFoundException.class, UserProfileNotFoundException.class,
+            UserNotFoundException.class})
+    public ResponseEntity<ProblemDetail> handleResourceNotFound(RuntimeException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
+    }
+
     @ExceptionHandler(InvalidCurrentPasswordException.class)
     public ResponseEntity<ProblemDetail> handleInvalidCurrentPassword(InvalidCurrentPasswordException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
+    }
+
+    @ExceptionHandler(InvalidManagerAssignmentException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidManagerAssignment(InvalidManagerAssignmentException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
     }

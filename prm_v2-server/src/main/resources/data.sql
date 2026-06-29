@@ -1,5 +1,5 @@
 -- 1. Clean slate: Truncate tables and restart identity/sequences if applicable
-TRUNCATE TABLE user_roles, role_permissions, users, roles, permissions CASCADE;
+TRUNCATE TABLE user_roles, role_permissions, users, roles, permissions, skills CASCADE;
 
 -- Optional: Reset sequences to start from 1 if your DB supports it
 -- ALTER SEQUENCE permissions_seq RESTART WITH 1;
@@ -9,8 +9,12 @@ TRUNCATE TABLE user_roles, role_permissions, users, roles, permissions CASCADE;
 ---
 
 -- 2. Insert Permissions
-INSERT INTO permissions (id, name, created_at, updated_at)
-VALUES (nextval('permissions_seq'), 'CREATE_USER', now(), now());
+INSERT INTO permissions (id, name, created_at, updated_at) VALUES
+                                                         (nextval('permissions_seq'), 'CREATE_USER', now(), now()),
+                                                         (nextval('permissions_seq'), 'VIEW_EMPLOYEES', now(), now()),
+                                                         (nextval('permissions_seq'), 'MANAGE_EMPLOYEE_SKILLS', now(), now()),
+                                                         (nextval('permissions_seq'), 'DEACTIVATE_USER', now(), now()),
+                                                         (nextval('permissions_seq'), 'ASSIGN_MANAGER', now(), now());
 
 -- 3. Insert Roles
 INSERT INTO roles (id, name, created_at, updated_at) VALUES
@@ -20,11 +24,12 @@ INSERT INTO roles (id, name, created_at, updated_at) VALUES
 
 ---
 
--- 4. Map Admin Role to Create User Permission
+-- 4. Map Admin Role to its Permissions
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
 FROM roles r, permissions p
-WHERE r.name = 'Admin' AND p.name = 'CREATE_USER';
+WHERE r.name = 'Admin'
+  AND p.name IN ('CREATE_USER', 'VIEW_EMPLOYEES', 'MANAGE_EMPLOYEE_SKILLS', 'DEACTIVATE_USER', 'ASSIGN_MANAGER');
 
 ---
 
@@ -47,3 +52,24 @@ INSERT INTO user_roles (user_id, role_id, created_by, created_at, updated_at)
 SELECT u.id, r.id, u.id, now(), now()
 FROM users u, roles r
 WHERE u.username = 'admin' AND r.name = 'Admin';
+
+-- 7. Seed Admin User's Profile (bypasses AuthService.register(), so the
+--    UserRegisteredEvent listener that normally creates this never runs for it)
+INSERT INTO user_profiles (user_id, department, created_at, updated_at)
+SELECT u.id, 'Management', now(), now()
+FROM users u
+WHERE u.username = 'admin';
+
+---
+
+-- 8. Seed Skills
+INSERT INTO skills (id, name, category, created_at, updated_at) VALUES
+                                                         (nextval('skills_seq'), 'Java', 'Backend', now(), now()),
+                                                         (nextval('skills_seq'), 'Spring Boot', 'Backend', now(), now()),
+                                                         (nextval('skills_seq'), 'PostgreSQL', 'Backend', now(), now()),
+                                                         (nextval('skills_seq'), 'React', 'Frontend', now(), now()),
+                                                         (nextval('skills_seq'), 'TypeScript', 'Frontend', now(), now()),
+                                                         (nextval('skills_seq'), 'Docker', 'DevOps', now(), now()),
+                                                         (nextval('skills_seq'), 'Kubernetes', 'DevOps', now(), now()),
+                                                         (nextval('skills_seq'), 'Selenium', 'QA', now(), now()),
+                                                         (nextval('skills_seq'), 'Manual Testing', 'QA', now(), now());

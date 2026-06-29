@@ -1,5 +1,7 @@
 package org.tushar.prm_v2server.auth.dto.request;
 
+import org.tushar.prm_v2server.profile.entity.UserProfile;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,6 +24,9 @@ public record RegisterRequest(
         String password,
 
         @NotNull(message = "Role id is required")
-        Long roleId
+        Long roleId,
+
+        @NotNull(message = "Department is required")
+        UserProfile.Department department
 ) {
 }
